@@ -47,6 +47,8 @@ or log out.
 - Text chat (Enter) with a bubble over your head.
 - Every board post about a building shows up as a pin on it.
 - Click somewhere to walk there, or use WASD / the arrow keys, Shift to run, scroll to zoom.
+- It looks like an old handheld RPG: pixel art, buildings as roofs with their front walls
+  showing. Walk behind a building and it hides you (you show faintly through it).
 
 ## Running it
 
@@ -82,6 +84,10 @@ works on most home networks.
 - `src/pages/`: the scripts and CSS for the site's pages. `nav.ts` is the top bar.
 - `src/`: the map page. `draw.ts` draws the map on a canvas, `collision.ts` keeps you out
   of buildings, `net.ts` is the websocket, `voice/` the WebRTC calls.
+- `src/pixel/`: the pixel art, all drawn in code (no image files). The ground is painted
+  pixel by pixel once at load (`ground.ts`), each building becomes a sprite with its roof
+  and the walls that face you in its real color (`buildings.ts`), and the people and trees
+  are tiny drawings (`sprites.ts`). It's 3 pixels a meter, scaled up in whole steps.
 - `src/map.json`: building outlines, streets, paths and trees, cut out of OpenStreetMap
   data with `scripts/crop-map.mjs`. Meters, x east and z south, north is up on screen.
 
