@@ -1,14 +1,18 @@
 import { existsSync } from 'node:fs'
-import { createServer, type Server, type ServerResponse } from 'node:http'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import sirv from 'sirv'
 import { WebSocket, WebSocketServer } from 'ws'
+import { needsLogin } from '../shared/pages'
 import { TICK_RATE, type ServerMessage } from '../shared/protocol'
+import { handleApi, userOf } from './api'
+import type { Db } from './db'
 import { getIceServers } from './ice'
 import { parseMessage } from './messages'
 import { Room } from './room'
 
 type Options = {
-  // the built page to serve. in dev vite serves it instead
+  db: Db
+  // the built pages to serve. in dev vite serves them instead
   webDir?: string
   // how often to check for dead connections (laptop closed, wifi dropped)
   heartbeatMs?: number
@@ -24,12 +28,28 @@ function setHeaders(res: ServerResponse, pathname: string) {
   else res.setHeader('cache-control', 'no-cache')
 }
 
-export function startServer(port: number, { webDir, heartbeatMs = 30_000 }: Options = {}) {
+export function startServer(port: number, { db, webDir, heartbeatMs = 30_000 }: Options) {
   const room = new Room()
-  const serveWeb =
-    webDir && existsSync(webDir) ? sirv(webDir, { etag: true, single: true, setHeaders }) : null
+  const serveWeb = webDir && existsSync(webDir) ? sirv(webDir, { etag: true, setHeaders }) : null
 
   const http = createServer((req, res) => {
+    // a request that breaks something gets a 500, not the whole server down
+    serve(req, res).catch((err) => {
+      console.error('request failed', err)
+      if (!res.headersSent) res.writeHead(500)
+      res.end()
+    })
+  })
+
+  async function serve(req: IncomingMessage, res: ServerResponse) {
+    if (await handleApi(db, req, res)) return
+    // the pages for logged in people. anyone else goes to log in first, and comes back after
+    if (needsLogin(req.url ?? '') && !userOf(db, req)) {
+      const back = encodeURIComponent(req.url ?? '/')
+      res.writeHead(302, { location: `/login.html?next=${back}`, 'cache-control': 'no-store' })
+      res.end()
+      return
+    }
     if (req.url === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(JSON.stringify({ ok: true, players: room.size }))
@@ -44,15 +64,17 @@ export function startServer(port: number, { webDir, heartbeatMs = 30_000 }: Opti
     }
     if (serveWeb) return serveWeb(req, res)
     res.writeHead(404).end()
-  })
+  }
 
   // the biggest real message is a call offer, about 2 kb. ws takes up to 100 mb unless told
   const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 64 * 1024 })
   const alive = new WeakMap<WebSocket, boolean>()
 
-  wss.on('connection', (socket) => {
+  wss.on('connection', (socket, req) => {
     const id = (nextId++).toString(36)
     let joined = false
+    // who's logged in on this browser. you're on the map by your account's name
+    const user = userOf(db, req)
 
     alive.set(socket, true)
     socket.on('pong', () => alive.set(socket, true))
@@ -67,6 +89,11 @@ export function startServer(port: number, { webDir, heartbeatMs = 30_000 }: Opti
 
       if (msg.type === 'join') {
         if (joined) return
+        if (!user) {
+          send({ type: 'login' })
+          socket.close()
+          return
+        }
         if (room.full) {
           send({ type: 'full' })
           socket.close()
@@ -74,7 +101,7 @@ export function startServer(port: number, { webDir, heartbeatMs = 30_000 }: Opti
         }
         joined = true
         const at = msg.x !== undefined && msg.z !== undefined ? { x: msg.x, z: msg.z } : undefined
-        room.join(id, msg.name, msg.color, send, at)
+        room.join(id, user.name, msg.color, send, at)
         return
       }
       if (!joined) return

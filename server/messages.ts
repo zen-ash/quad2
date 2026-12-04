@@ -1,4 +1,4 @@
-import { COLORS, MAX_CHAT_LENGTH, MAX_NAME_LENGTH, type ClientMessage } from '../shared/protocol'
+import { COLORS, MAX_CHAT_LENGTH, type ClientMessage } from '../shared/protocol'
 
 const SIGNAL_KINDS = ['description', 'candidate', 'bye']
 
@@ -16,12 +16,9 @@ export function parseMessage(raw: string): ClientMessage | null {
 
   switch (msg.type) {
     case 'join': {
-      if (typeof msg.name !== 'string') return null
-      const name = msg.name.trim().slice(0, MAX_NAME_LENGTH)
-      if (!name) return null
       // unknown color just gets the first one instead of failing
       const color = COLORS.includes(msg.color as string) ? (msg.color as string) : COLORS[0]!
-      const join: ClientMessage = { type: 'join', name, color }
+      const join: ClientMessage = { type: 'join', color }
       if (isNum(msg.x) && isNum(msg.z)) {
         join.x = msg.x
         join.z = msg.z

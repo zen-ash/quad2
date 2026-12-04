@@ -30,8 +30,9 @@ export type SignalData =
   | { kind: 'bye' }
 
 export type ClientMessage =
-  // x and z only when reconnecting, so you come back where you were
-  | { type: 'join'; name: string; color: string; x?: number; z?: number }
+  // x and z only when reconnecting, so you come back where you were. your name comes from
+  // your account
+  | { type: 'join'; color: string; x?: number; z?: number }
   | { type: 'move'; x: number; z: number }
   | { type: 'signal'; to: string; data: SignalData }
   | { type: 'chat'; text: string }
@@ -44,6 +45,8 @@ export type PlayerUpdate = [id: string, x: number, z: number]
 export type ServerMessage =
   | { type: 'welcome'; you: Player; players: Player[] }
   | { type: 'full' }
+  // not logged in (or logged out in another tab)
+  | { type: 'login' }
   | { type: 'player-joined'; player: Player }
   | { type: 'player-left'; id: string }
   | { type: 'state'; players: PlayerUpdate[] }
