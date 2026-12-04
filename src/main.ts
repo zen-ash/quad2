@@ -1,8 +1,11 @@
+import './pages/top.css'
 import './styles.css'
 import { COLORS, MAX_CHAT_LENGTH } from '../shared/protocol'
 import { closestOnSegment, walk, type Point } from './collision'
-import { drawMap, MAX_SCALE, MIN_SCALE, view } from './draw'
+import { drawMap, MAX_SCALE, MIN_SCALE, pins, view } from './draw'
 import { connect, send } from './net'
+import { needUser } from './pages/nav'
+import { allPosts } from './pages/posts'
 import { changed, game } from './state'
 import { updateVoice } from './voice/update'
 import { peers, setMuted, startMic, startVoice, voice } from './voice/voice'
@@ -13,7 +16,6 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 const canvas = $<HTMLCanvasElement>('#map')
 const ctx = canvas.getContext('2d')!
 const joinForm = $<HTMLFormElement>('#join')
-const nameInput = $<HTMLInputElement>('#name')
 const colorPicker = $<HTMLDivElement>('#colors')
 const joinError = $<HTMLParagraphElement>('#join-error')
 const hud = $<HTMLDivElement>('#hud')
@@ -42,24 +44,29 @@ for (const [i, color] of COLORS.entries()) {
   label.append(input)
   colorPicker.append(label)
 }
-nameInput.value = localStorage.getItem('name') ?? ''
 const savedColor = localStorage.getItem('color')
 const pick = colorPicker.querySelector<HTMLInputElement>(
   `input[value="${COLORS.includes(savedColor ?? '') ? savedColor : COLORS[0]}"]`,
 )!
 pick.checked = true
-nameInput.focus()
+
+// you're on the map by your account's name
+const user = await needUser()
+if (user) $('#me-name').textContent = user.name
+
+// every post about a building is a pin on it
+void allPosts().then((posts) => {
+  for (const p of posts) if (p.place) pins.set(p.place, (pins.get(p.place) ?? 0) + 1)
+})
 
 joinForm.addEventListener('submit', (e) => {
   e.preventDefault()
-  const name = nameInput.value.trim()
-  if (!name) return
+  if (!user) return
   const color = new FormData(joinForm).get('color') as string
-  localStorage.setItem('name', name)
   localStorage.setItem('color', color)
   joinError.textContent = ''
   startVoice() // inside the click, so the browser lets audio play
-  connect(name, color)
+  connect(color)
 })
 
 // hud
@@ -156,8 +163,8 @@ canvas.addEventListener('pointerdown', (e) => {
   const dpr = window.devicePixelRatio || 1
   const s = view.scale
   target = {
-    x: game.x + (e.clientX * dpr - canvas.width / 2) / (s * dpr),
-    z: game.z + (e.clientY * dpr - canvas.height / 2) / (s * dpr),
+    x: game.x + (e.offsetX * dpr - canvas.width / 2) / (s * dpr),
+    z: game.z + (e.offsetY * dpr - canvas.height / 2) / (s * dpr),
   }
   stuckSince = 0
 })
@@ -192,8 +199,8 @@ function direction(now: number): Point | null {
 
 function resize() {
   const dpr = window.devicePixelRatio || 1
-  canvas.width = Math.round(window.innerWidth * dpr)
-  canvas.height = Math.round(window.innerHeight * dpr)
+  canvas.width = Math.round(canvas.clientWidth * dpr)
+  canvas.height = Math.round(canvas.clientHeight * dpr)
 }
 window.addEventListener('resize', resize)
 resize()

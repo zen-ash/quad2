@@ -12,11 +12,21 @@ body {
   background: #d8d4cc;
 }
 
+body > .top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+/* under the top bar */
 #map {
   position: fixed;
-  inset: 0;
+  top: 56px;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - 56px);
   touch-action: none;
 }
 
@@ -141,17 +151,31 @@ button {
 }
 
 #status {
-  top: 12px;
+  top: 68px;
   left: 12px;
   font-weight: 600;
 }
 
 #help {
-  top: 12px;
+  top: 68px;
   right: 12px;
   font-size: 12px;
   line-height: 1.5;
   text-align: right;
+}
+
+#help a {
+  color: #93c5fd;
+}
+
+.pin-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1.5px solid #fff;
+  vertical-align: -1px;
 }
 
 #chat {

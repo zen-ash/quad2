@@ -8,6 +8,9 @@ export const view = { scale: 5 }
 export const MIN_SCALE = 2.5
 export const MAX_SCALE = 18
 
+// building name -> how many board posts are about it, drawn as a pin over its name
+export const pins = new Map<string, number>()
+
 // how big a person is drawn (they'd be a dot at real size)
 const BODY = 1.4
 const BUBBLE_MS = 6000
@@ -216,6 +219,20 @@ export function drawMap(ctx: CanvasRenderingContext2D, now: number) {
     ctx.strokeText(l.name, p.x, p.y)
     ctx.fillStyle = '#1f2d45'
     ctx.fillText(l.name, p.x, p.y)
+
+    const count = pins.get(l.name)
+    if (!count) continue
+    const y = p.y - 20 * dpr
+    ctx.beginPath()
+    ctx.arc(p.x, y, 9 * dpr, 0, Math.PI * 2)
+    ctx.fillStyle = '#f59e0b'
+    ctx.fill()
+    ctx.lineWidth = 2 * dpr
+    ctx.strokeStyle = '#fff'
+    ctx.stroke()
+    ctx.fillStyle = '#111'
+    ctx.fillText(String(count), p.x, y + 0.5 * dpr)
+    ctx.lineWidth = 3 * dpr
   }
 
   // everyone else where they were a moment ago (see interpolation.ts), me on top

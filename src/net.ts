@@ -17,10 +17,10 @@ let socket: WebSocket | null = null
 let keepalive: ReturnType<typeof setInterval> | undefined
 let retry: ReturnType<typeof setTimeout> | undefined
 let attempts = 0
-let joinAs = { name: '', color: '' }
+let joinAs = { color: '' }
 
-export function connect(name: string, color: string) {
-  joinAs = { name, color }
+export function connect(color: string) {
+  joinAs = { color }
   attempts = 0
   game.status = 'connecting'
   game.me = null
@@ -91,6 +91,10 @@ function handle(msg: ServerMessage) {
       break
     case 'full':
       game.status = 'full'
+      break
+    case 'login':
+      // logged out in another tab
+      location.href = '/login.html?next=/map.html'
       break
     case 'player-joined':
       addPlayer(msg.player, now)
