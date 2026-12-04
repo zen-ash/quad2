@@ -2,7 +2,7 @@ import './pages/top.css'
 import './styles.css'
 import { COLORS, MAX_CHAT_LENGTH } from '../shared/protocol'
 import { closestOnSegment, walk, type Point } from './collision'
-import { drawMap, MAX_SCALE, MIN_SCALE, pins, view } from './draw'
+import { drawMap, pins, toWorld, zoomBy } from './draw'
 import { connect, send } from './net'
 import { needUser } from './pages/nav'
 import { allPosts } from './pages/posts'
@@ -160,19 +160,19 @@ let target: Point | null = null
 let stuckSince = 0
 canvas.addEventListener('pointerdown', (e) => {
   if (!game.me) return
-  const dpr = window.devicePixelRatio || 1
-  const s = view.scale
-  target = {
-    x: game.x + (e.offsetX * dpr - canvas.width / 2) / (s * dpr),
-    z: game.z + (e.offsetY * dpr - canvas.height / 2) / (s * dpr),
-  }
+  target = toWorld(e.offsetX, e.offsetY, canvas)
   stuckSince = 0
 })
+// zoom goes in whole steps (pixel art), so a trackpad's little scrolls add up to one
+let wheel = 0
 canvas.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault()
-    view.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, view.scale * Math.exp(-e.deltaY / 500)))
+    wheel += e.deltaY
+    if (Math.abs(wheel) < 80) return
+    zoomBy(wheel < 0 ? 1 : -1)
+    wheel = 0
   },
   { passive: false },
 )
