@@ -22,13 +22,15 @@ const round = (pts) => pts.map(([x, z]) => [Math.round(x * 10) / 10, Math.round(
 const buildings = []
 for (const b of campus.buildings) {
   if (!keep(b.points)) continue
-  const out = { points: round(b.points) }
+  const out = { points: round(b.points), height: Math.round(b.height ?? 10) }
   const name = b.name ?? b.landmark?.with
   if (name) out.name = name
   if (b.gsu) out.gsu = true
   if (b.deck) out.deck = true
   // a bridge or overhang you walk under
   if (b.minHeight) out.over = true
+  // where its door is, drawn on its wall
+  if (b.door) out.door = b.door.map((v) => Math.round(v * 100) / 100)
   buildings.push(out)
 }
 

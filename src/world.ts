@@ -4,6 +4,9 @@ import data from './map.json'
 export type Line = { width: number; points: number[][]; name?: string; steps?: boolean }
 export type Building = {
   points: number[][]
+  height: number
+  // x, z and which way it faces
+  door?: number[]
   name?: string
   gsu?: boolean
   deck?: boolean
