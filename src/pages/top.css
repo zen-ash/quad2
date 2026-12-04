@@ -1,0 +1,71 @@
+/* the bar on every page */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 56px;
+  background: #1e3a8a;
+  color: #fff;
+}
+
+.top .brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* a plain blue square, no gsu logo */
+.top .brand::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #3b82f6;
+}
+
+.top nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.top nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.top nav a:hover,
+.top nav a[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.top .who {
+  padding: 0 6px 0 12px;
+  font-size: 15px;
+  color: #dbeafe;
+}
+
+.top .who b {
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .top {
+    height: auto;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .top nav {
+    margin-left: 0;
+  }
+}

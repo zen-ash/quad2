@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About - Quad 2D</title>
+    <script type="module" src="/src/pages/about.ts"></script>
+  </head>
+  <body>
+    <header class="top"></header>
+    <main>
+      <h1>About Quad 2D</h1>
+      <p class="lead">I made this for CSC 4370 (Web Programming) at Georgia State.</p>
+
+      <h2>What you can do</h2>
+      <ul>
+        <li>
+          Make an account and log in. You stay logged in until you close the browser or log out.
+        </li>
+        <li>
+          Open the map and walk around the middle of the downtown campus with everyone else on it.
+        </li>
+        <li>Turn on your mic and talk to people near you. Nobody hears you from across campus.</li>
+        <li>Write posts on the campus board about a building, then change or delete your own.</li>
+      </ul>
+
+      <h2>How it works</h2>
+      <ul>
+        <li>The server is Node.js. It keeps accounts, logins and posts in a SQLite database.</li>
+        <li>Passwords are stored as scrypt hashes, never as the password itself.</li>
+        <li>
+          The map, the board and editing posts are only for logged in users. The server checks every
+          request, not just the page.
+        </li>
+        <li>
+          Players' positions go over a WebSocket. Voice goes straight between browsers with WebRTC.
+        </li>
+        <li>The pages are plain HTML, CSS and TypeScript. The map is drawn on a canvas.</li>
+      </ul>
+
+      <h2>Pages</h2>
+      <ul>
+        <li>
+          <a href="/">Home</a>, About, <a href="/login.html">Log in</a> and
+          <a href="/register.html">Sign up</a> are open to anyone.
+        </li>
+        <li>
+          <a href="/map.html">Map</a>, <a href="/board.html">Board</a>,
+          <a href="/mine.html">My posts</a> and Edit need you to be logged in.
+        </li>
+      </ul>
+    </main>
+    <footer>
+      Map data &copy;
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+        >OpenStreetMap</a
+      >
+      contributors
+    </footer>
+  </body>
+</html>

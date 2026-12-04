@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My posts - Quad 2D</title>
+    <script type="module" src="/src/pages/mine.ts"></script>
+  </head>
+  <body>
+    <header class="top"></header>
+    <main>
+      <h1>My posts</h1>
+      <div class="columns">
+        <form id="new-post" class="card" novalidate>
+          <h2 class="form-title">Write a post</h2>
+          <label for="title">Title</label>
+          <input id="title" name="title" maxlength="80" required />
+          <label for="place">Where</label>
+          <select id="place" name="place"></select>
+          <label for="body">Post</label>
+          <textarea id="body" name="body" maxlength="1000" required></textarea>
+          <p class="error" id="error" role="alert"></p>
+          <button type="submit">Post it</button>
+        </form>
+        <section>
+          <p class="notice" id="notice"></p>
+          <ul class="posts" id="posts"></ul>
+        </section>
+      </div>
+    </main>
+    <footer>
+      Map data &copy;
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+        >OpenStreetMap</a
+      >
+      contributors
+    </footer>
+  </body>
+</html>

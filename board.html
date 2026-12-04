@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campus board - Quad 2D</title>
+    <script type="module" src="/src/pages/board.ts"></script>
+  </head>
+  <body>
+    <header class="top"></header>
+    <main>
+      <h1>Campus board</h1>
+      <p class="lead">
+        What people are saying about places on campus. Each post shows up as a pin on the map.
+      </p>
+      <div class="toolbar">
+        <div class="filter">
+          <label for="place">Show posts about</label>
+          <select id="place"></select>
+        </div>
+        <a class="button" href="/mine.html">Write a post</a>
+      </div>
+      <p class="notice" id="notice"></p>
+      <ul class="posts" id="posts"></ul>
+    </main>
+    <footer>
+      Map data &copy;
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+        >OpenStreetMap</a
+      >
+      contributors
+    </footer>
+  </body>
+</html>

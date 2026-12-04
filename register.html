@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign up - Quad 2D</title>
+    <script type="module" src="/src/pages/register.ts"></script>
+  </head>
+  <body>
+    <header class="top"></header>
+    <main class="narrow">
+      <h1>Sign up</h1>
+      <form id="register" class="card" novalidate>
+        <label for="name">Your name</label>
+        <input id="name" name="name" maxlength="24" autocomplete="given-name" required />
+        <p class="hint">Other people see this on the map and on your posts.</p>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+        <p class="hint">At least 8 characters.</p>
+        <p class="error" id="error" role="alert"></p>
+        <button type="submit">Make my account</button>
+      </form>
+      <p>Already have one? <a href="/login.html">Log in</a></p>
+    </main>
+    <footer>
+      Map data &copy;
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+        >OpenStreetMap</a
+      >
+      contributors
+    </footer>
+  </body>
+</html>
